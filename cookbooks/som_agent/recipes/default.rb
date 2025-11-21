@@ -1,0 +1,1 @@
+include_recipe 'som_agent::agent'

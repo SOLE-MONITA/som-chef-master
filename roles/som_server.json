@@ -1,0 +1,19 @@
+{
+  "name": "som_server",
+  "description": "Som Server Role",
+  "json_class": "Chef::Role",
+  "default_attributes": {
+
+  },
+  "override_attributes": {
+
+  },
+  "chef_type": "role",
+  "run_list": [
+    "recipe[som_manager::default]",
+    "recipe[filebeat::default]"
+  ],
+  "env_run_lists": {
+
+  }
+}

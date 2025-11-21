@@ -1,0 +1,95 @@
+---
+driver:
+  name: vagrant
+
+transport:
+  name: ssh
+
+provisioner:
+  name: chef_zero
+  chef_license: accept
+
+verifier:
+  name: inspec
+
+platforms:
+  - name: amazonlinux-2
+  - name: debian-9
+  - name: debian-10
+  - name: centos-7
+  - name: centos-8
+  - name: ubuntu-18.04
+  - name: ubuntu-20.04
+  - name: opensuse-leap-15
+  - name: fedora-latest
+
+suites:
+  - name: odfe-single-node
+    run_list:
+      - recipe[opendistro::default]
+      - recipe[som_manager::default]
+      - recipe[filebeat-oss::default]
+    driver:
+      hostname: odfe-single-node
+    verifier:
+      inspec_tests:
+        - name: odfe test
+          path: ./cookbooks/opendistro/test/integration/opendistro
+        - name: som-manager tests
+          path: ./cookbooks/som_manager/test/integration/som_manager
+        - name: filebeat tests
+          path: ./cookbooks/filebeat-oss/test/integration/filebeat-oss
+    driver:
+      customize:
+        memory: 4096
+        cpus: 2
+
+  - name: elk-single-node
+    run_list:
+      - recipe[elastic-stack::default]
+      - recipe[som_manager::default]
+      - recipe[filebeat::default]
+    driver:
+      hostname: elk-single-node
+    verifier:
+      inspec_tests:
+        - name: ELK test
+          path: ./cookbooks/elastic-stack/test/integration/elastic-stack
+        - name: som-manager tests
+          path: ./cookbooks/som_manager/test/integration/som_manager
+        - name: filebeat tests
+          path: ./cookbooks/filebeat/test/integration/filebeat
+    driver:
+      customize:
+        memory: 4096
+        cpus: 2
+
+  - name: som-manager
+    run_list:
+      - recipe[som_manager::default]
+    driver:
+      hostname: som-manager
+      customize:
+        memory: 1024
+        cpus: 1
+
+  - name: som-agent
+    run_list:
+      - recipe[som_agent::default]
+    driver:
+      hostname: som-agent
+      customize:
+        memory: 512
+        cpus: 1
+    attributes:
+      ossec:
+        address: som-manager
+    verifier:
+      inspec_tests:
+        - name: manager and agent connection test
+          path: cookbooks/som_agent/test/integration/som_agent/manager_agent_test.rb
+      inputs:
+        manager_ip: som-manager
+        manager_port: 1514
+        protocol: tcp
+
